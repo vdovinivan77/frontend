@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Frontend v2.0</title>
+</head>
+<body>
+    <h1>Frontend Application v2.0</h1>
+    
+    <!-- Форма для отправки данных -->
+    <div>
+        <input type="text" id="dataInput" placeholder="Введите данные">
+        <button onclick="sendData()">Отправить</button>
+    </div>
+    
+    <!-- Новый функционал для версии 2.0 -->
+    <div style="margin-top: 20px;">
+        <button onclick="loadData()">Загрузить данные</button>
+        <div id="output" style="margin-top: 10px; padding: 10px; border: 1px solid #ccc; min-height: 100px; white-space: pre-wrap;"></div>
+    </div>
+    
+    <script>
+        function sendData() {
+            const data = document.getElementById('dataInput').value;
+            if (!data) {
+                alert('Введите данные!');
+                return;
+            }
+            
+            fetch('http://localhost:5000/save', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({data: data})
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Success:', data);
+                alert('Данные сохранены!');
+                document.getElementById('dataInput').value = '';
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                alert('Ошибка отправки данных');
+            });
+        }
+
+        function loadData() {
+            fetch('http://localhost:5000/load')
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('output').innerText = data.data || 'Нет данных';
+                } else {
+                    document.getElementById('output').innerText = 'Ошибка: ' + data.message;
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('output').innerText = 'Ошибка загрузки данных: ' + error;
+            });
+        }
+    </script>
+</body>
+</html>
